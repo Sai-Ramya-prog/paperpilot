@@ -1,0 +1,38 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.Python
+
+# Environment files
+backend/.env
+frontend/.env
+
+# ChromaDB storage (too large for git, regenerate via ingest script)
+backend/chromadb_store/
+
+# Temp uploads
+backend/temp_uploads/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# PDFs (optional - large files, regenerate via download script)
+backend/papers/dl_papers/*.pdf
+backend/papers/writing_guides/*.pdf
