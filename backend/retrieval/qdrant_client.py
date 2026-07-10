@@ -142,15 +142,16 @@ def query_collection(
         )
 
     query_filter = Filter(must=conditions) if conditions else None
-
-    results = client.search(
-        collection_name=QDRANT_COLLECTION_NAME,
-        query_vector=query_embedding,
-        limit=top_k,
-        query_filter=query_filter,
-        with_payload=True
+  
+    response = client.query_points(
+    collection_name=QDRANT_COLLECTION_NAME,
+    query=query_embedding,
+    query_filter=query_filter,
+    limit=top_k,
+    with_payload=True,
     )
 
+    results = response.points
     return format_results(results)
 
 
