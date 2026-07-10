@@ -27,9 +27,8 @@ async def lifespan(app: FastAPI):
     print("=" * 50)
 
     stats = get_collection_stats()
-    print(f"  📦 ChromaDB Collection : {stats['collection']}")
+    print(f"  📦 Qdrant Collection : {stats['collection']}")
     print(f"  📊 Total Chunks        : {stats['total_chunks']}")
-    print(f"  📁 DB Path             : {stats['path']}")
 
     if stats["total_chunks"] == 0:
         print("\n  ⚠️  Knowledge base is empty!")
@@ -57,7 +56,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins     = ["http://localhost:5173"],  # React dev server
+    allow_origins     = ["http://localhost:5173","https://paperpilot.vercel.app","*"],  # React dev server
     allow_credentials = True,
     allow_methods     = ["*"],
     allow_headers     = ["*"]
@@ -90,7 +89,7 @@ async def health():
     stats = get_collection_stats()
     return {
         "status"      : "healthy",
-        "chromadb"    : stats,
+        "qdrant"    : stats,
     }
 
 
