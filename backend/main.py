@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 
 from api.chat_routes import router as chat_router
 from api.upload_routes import router as upload_router
-from retrieval.chromadb_client import get_collection_stats
+from retrieval.qdrant_client import get_collection_stats
 
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────

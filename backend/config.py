@@ -11,11 +11,13 @@ GPT_MODEL = os.getenv("GPT_MODEL", "gpt-4o-mini")
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", 1000))
 
 # ── Embeddings ────────────────────────────────────────────────────────────────
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-base-en-v1.5")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+EMBEDDING_DIMENSIONS = 1536
 
 # ── ChromaDB ──────────────────────────────────────────────────────────────────
-CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", os.path.join(BASE_DIR, "chromadb_store"))
-CHROMA_COLLECTION_NAME = "paperpilot_knowledge_base"
+QDRANT_URL = os.getenv("QDRANT_URL")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+QDRANT_COLLECTION_NAME = os.getenv("QDRANT_COLLECTION_NAME", "paperpilot_knowledge_base")
 
 # ── Retrieval ─────────────────────────────────────────────────────────────────
 TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", 5))
@@ -117,3 +119,7 @@ PAPER_METADATA = {
 # ── Validation ────────────────────────────────────────────────────────────────
 if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY is not set in .env file")
+if not QDRANT_URL:
+    raise ValueError("QDRANT_URL is not set in .env file")
+if not QDRANT_API_KEY:
+    raise ValueError("QDRANT_API_KEY is not set in .env file")

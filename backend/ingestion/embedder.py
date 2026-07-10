@@ -1,53 +1,51 @@
-from sentence_transformers import SentenceTransformer
+from openai import OpenAI
 from typing import List, Dict
-import numpy as np
-from config import EMBEDDING_MODEL
+from config import OPENAI_API_KEY, EMBEDDING_MODEL, EMBEDDING_DIMENSIONS
 
-
-# ── Load model once at module level ──────────────────────────────────────────
-# This avoids reloading the model on every embedding call
-print(f"  🔄 Loading embedding model: {EMBEDDING_MODEL}")
-model = SentenceTransformer(EMBEDDING_MODEL)
-print(f"  ✅ Embedding model loaded")
+# ── OpenAI client ─────────────────────────────────────────────────────────────
+client = OpenAI(api_key=OPENAI_API_KEY)
 
 
 def embed_texts(texts: List[str]) -> List[List[float]]:
     """
-    Converts a list of texts into embeddings.
-
-    BGE models work best with a query instruction prefix:
-    - For documents: no prefix needed
-    - For queries:   prefix with "Represent this sentence for searching relevant passages: "
+    Converts a list of texts into embeddings using OpenAI API.
+    Batches in groups of 100 to avoid API limits.
 
     Returns:
-        List of embeddings (each is a list of 768 floats)
+        List of embeddings (each is a list of 1536 floats)
     """
-    embeddings = model.encode(
-        texts,
-        normalize_embeddings=True,   # normalize for cosine similarity
-        show_progress_bar=False,
-        batch_size=32
-    )
+    all_embeddings = []
+    batch_size = 100
 
-    return embeddings.tolist()
+    for i in range(0, len(texts), batch_size):
+        batch = texts[i:i + batch_size]
+        print(f"  🔄 Embedding batch {i // batch_size + 1} ({len(batch)} texts)...")
+
+        response = client.embeddings.create(
+            model=EMBEDDING_MODEL,
+            input=batch,
+            dimensions=EMBEDDING_DIMENSIONS
+        )
+
+        batch_embeddings = [item.embedding for item in response.data]
+        all_embeddings.extend(batch_embeddings)
+
+    return all_embeddings
 
 
 def embed_query(query: str) -> List[float]:
     """
     Embeds a single user query.
-    BGE models require this instruction prefix for queries
-    to get best retrieval performance.
+    OpenAI embeddings don't need any instruction prefix
+    unlike BGE models.
     """
-    instruction = "Represent this sentence for searching relevant passages: "
-    prefixed_query = instruction + query
-
-    embedding = model.encode(
-        prefixed_query,
-        normalize_embeddings=True,
-        show_progress_bar=False
+    response = client.embeddings.create(
+        model=EMBEDDING_MODEL,
+        input=query,
+        dimensions=EMBEDDING_DIMENSIONS
     )
 
-    return embedding.tolist()
+    return response.data[0].embedding
 
 
 def embed_chunks(chunks: List[Dict]) -> List[Dict]:
@@ -65,7 +63,7 @@ def embed_chunks(chunks: List[Dict]) -> List[Dict]:
 
     texts = [chunk["text"] for chunk in chunks]
 
-    print(f"  🔄 Embedding {len(texts)} chunks...")
+    print(f"  🔄 Embedding {len(texts)} chunks with {EMBEDDING_MODEL}...")
     embeddings = embed_texts(texts)
 
     for chunk, embedding in zip(chunks, embeddings):
@@ -73,14 +71,3 @@ def embed_chunks(chunks: List[Dict]) -> List[Dict]:
 
     print(f"  ✅ Embedding complete — {len(chunks)} chunks embedded")
     return chunks
-
-
-def cosine_similarity(vec1: List[float], vec2: List[float]) -> float:
-    """
-    Computes cosine similarity between two vectors.
-    Used for manual similarity checks/debugging.
-    Since embeddings are normalized, this is just dot product.
-    """
-    v1 = np.array(vec1)
-    v2 = np.array(vec2)
-    return float(np.dot(v1, v2))

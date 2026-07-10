@@ -8,7 +8,7 @@ from config import (
 from ingestion.pdf_extractor import extract_text_from_pdf
 from ingestion.chunker import chunk_document
 from ingestion.embedder import embed_chunks
-from retrieval.chromadb_client import store_chunks, is_paper_ingested
+from retrieval.qdrant_client import store_chunks, is_paper_ingested
 
 
 def ingest_single_pdf(

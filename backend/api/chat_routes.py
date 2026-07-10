@@ -183,7 +183,7 @@ async def end_session(session_id: str):
         )
 
     # Clean up user upload chunks from ChromaDB
-    from retrieval.chromadb_client import delete_session_chunks
+    from retrieval.qdrant_client import delete_session_chunks
     delete_session_chunks(session_id)
 
     # Delete session

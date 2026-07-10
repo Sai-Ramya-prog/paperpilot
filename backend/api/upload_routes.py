@@ -9,7 +9,7 @@ from chat.session_manager import (
     has_user_upload
 )
 from ingestion.ingestion_pipeline import ingest_user_upload
-from retrieval.chromadb_client import delete_session_chunks
+from retrieval.qdrant_client import delete_session_chunks
 
 router = APIRouter(prefix="/upload", tags=["upload"])
 
@@ -113,7 +113,8 @@ async def upload_draft(
             )
 
         # Store chunks in ChromaDB
-        from retrieval.chromadb_client import store_chunks
+        from retrieval.qdrant_client import store_chunks
+
         store_chunks(embedded_chunks)
 
         # Mark session as having upload

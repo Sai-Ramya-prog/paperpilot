@@ -1,6 +1,6 @@
 from typing import List, Dict, Optional
 from ingestion.embedder import embed_query
-from retrieval.chromadb_client import query_collection
+from retrieval.qdrant_client import query_collection
 from config import TOP_K_RESULTS
 
 
