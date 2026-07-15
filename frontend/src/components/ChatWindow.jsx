@@ -35,7 +35,7 @@ export default function ChatWindow({
             </button>
           )}
           <span className="topbar-title">PaperPilot</span>
-          <span className="topbar-subtitle">ML Research Assistant</span>
+          <span className="topbar-subtitle">DL Research Assistant</span>
         </div>
 
         <div className="topbar-right">

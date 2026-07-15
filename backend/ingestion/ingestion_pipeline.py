@@ -52,7 +52,7 @@ def ingest_single_pdf(
 def ingest_knowledge_base() -> None:
     """
     Ingests all 20 PDFs (15 DL papers + 5 writing guides)
-    into ChromaDB.
+    into qdrant.
 
     Skips already ingested papers to avoid duplicates.
     """
@@ -73,8 +73,8 @@ def ingest_knowledge_base() -> None:
         print(f"\n📁 Processing {label} from: {directory}")
 
         if not os.path.exists(directory):
-            print(f"  ❌ Directory not found: {directory}")
-            print(f"  ℹ️  Run scripts/download_papers.py first")
+            print(f"Directory not found: {directory}")
+            print(f"Run scripts/download_papers.py first")
             continue
 
         pdf_files = [f for f in os.listdir(directory) if f.endswith(".pdf")]
@@ -97,7 +97,7 @@ def ingest_knowledge_base() -> None:
 
             # Skip if already ingested
             if is_paper_ingested(paper_name):
-                print(f"  ✅ Already ingested: {paper_name} — skipping")
+                print(f"Already ingested: {paper_name} — skipping")
                 total_success += 1
                 continue
 
@@ -115,7 +115,7 @@ def ingest_knowledge_base() -> None:
                     store_chunks(embedded_chunks)
                     total_chunks += len(embedded_chunks)
                     total_success += 1
-                    print(f"  ✅ Stored {len(embedded_chunks)} chunks: {paper_name}")
+                    print(f"Stored {len(embedded_chunks)} chunks: {paper_name}")
                 else:
                     total_failed += 1
                     failed_list.append(paper_name)
@@ -127,8 +127,8 @@ def ingest_knowledge_base() -> None:
 
     # Summary
     print("\n" + "=" * 50)
-    print(f"✅ Success:      {total_success}/20 papers")
-    print(f"❌ Failed:       {total_failed}/20 papers")
+    print(f" Success:      {total_success}/20 papers")
+    print(f" Failed:       {total_failed}/20 papers")
     print(f"📦 Total chunks: {total_chunks}")
 
     if failed_list:
@@ -136,7 +136,7 @@ def ingest_knowledge_base() -> None:
         for name in failed_list:
             print(f"   - {name}")
 
-    print("\n✅ Knowledge base ingestion complete!\n")
+    print("\n Knowledge base ingestion complete!\n")
 
 
 def ingest_user_upload(
@@ -150,12 +150,12 @@ def ingest_user_upload(
 
     Returns embedded chunks for temporary session storage.
     """
-    print(f"\n📤 Processing user upload for session: {session_id}")
+    print(f"\n Processing user upload for session: {session_id}")
 
     embedded_chunks = ingest_single_pdf(
         pdf_path=pdf_path,
         paper_name=f"User Draft ({session_id})",
-        year=2024,
+        year=2026,
         source_type="user_upload"
     )
 
@@ -163,5 +163,5 @@ def ingest_user_upload(
     for chunk in embedded_chunks:
         chunk["metadata"]["session_id"] = session_id
 
-    print(f"  ✅ User upload processed: {len(embedded_chunks)} chunks")
+    print(f" User upload processed: {len(embedded_chunks)} chunks")
     return embedded_chunks

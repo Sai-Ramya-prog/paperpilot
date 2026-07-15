@@ -4,17 +4,6 @@ from typing import List, Dict
 
 
 def extract_text_from_pdf(pdf_path: str) -> List[Dict]:
-    """
-    Extracts text from a PDF file page by page.
-
-    Returns:
-        List of dicts:
-        [
-            {"page": 1, "text": "..."},
-            {"page": 2, "text": "..."},
-            ...
-        ]
-    """
     if not os.path.exists(pdf_path):
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
 
@@ -45,12 +34,6 @@ def extract_text_from_pdf(pdf_path: str) -> List[Dict]:
 
 
 def clean_text(text: str) -> str:
-    """
-    Cleans extracted PDF text:
-    - Removes excessive whitespace
-    - Removes hyphenation at line breaks
-    - Removes non-printable characters
-    """
     import re
 
     # Remove hyphenation at line breaks (e.g., "trans-\nformer" → "transformer")
@@ -69,19 +52,10 @@ def clean_text(text: str) -> str:
 
 
 def get_full_text(pages: List[Dict]) -> str:
-    """
-    Joins all pages into one full text string.
-    Used for section detection on the full document.
-    """
     return "\n".join([p["text"] for p in pages])
 
 
 def get_page_number_for_char(pages: List[Dict], char_index: int) -> int:
-    """
-    Given a character index in the full text,
-    returns which page that character belongs to.
-    Used to attach page numbers to chunks.
-    """
     current_index = 0
 
     for page in pages:

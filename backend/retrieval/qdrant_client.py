@@ -184,10 +184,7 @@ def format_results(results) -> List[Dict]:
 # ── Check ─────────────────────────────────────────────────────────────────────
 
 def is_paper_ingested(paper_name: str) -> bool:
-    """
-    Checks if a paper already exists in Qdrant.
-    Prevents duplicate ingestion.
-    """
+
     try:
         # Create collection if not exists first
         ensure_collection_exists()
